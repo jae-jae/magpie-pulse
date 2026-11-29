@@ -1,5 +1,7 @@
 # Magpie Pulse
 
+**English** | [简体中文](README.zh-CN.md)
+
 A lightweight, native macOS desktop quota monitor for **Magpie**, built with [MyGo](https://github.com/egoist/mygo) and inspired by the floating rail UI of [Pulse](https://github.com/qunqin24/Pulse).
 
 Magpie Pulse docks cleanly along any edge of your screen (or floats anywhere), tracks multi-provider subscription quotas in real time, and supports one-click signed updates straight from GitHub Releases.
@@ -14,6 +16,7 @@ Magpie Pulse docks cleanly along any edge of your screen (or floats anywhere), t
   - Dock to the **Right / Left / Top / Bottom** screen edge or use **Floating** mode.
   - **Dark**, **Light**, and **Liquid Glass** surfaces with adjustable glass transparency, round/flat ends, compact/standard/large sizing, and optional edge auto-collapse.
   - Hover or click any slot to open its detail card with window progress bars (continuous capsule or segmented ticks), reset countdowns, token/cost breakdown, history sparkline, and Today / 7d / 30d usage totals.
+  - **Time-segmented bars & pace hint**: segmented bars split by window length (`5 hours` → 5 segments, `7 days` → 7), a marker shows where "now" sits in the reset window, and a one-line hint tells you whether you are under or over an even pace — with spare segments, or the projected time until the quota runs out.
 - **Unified Short & Long Cycle Logic**
   - **Outer ring** always represents the **shorter cycle** (e.g., `5 hours`, `24 hours`).
   - **Inner ring** represents the **longer cycle** (e.g., `7 days`).
@@ -64,11 +67,3 @@ CGO_ENABLED=0 go tool mygo dev
 # Build macOS app & dmg locally
 CGO_ENABLED=0 go tool mygo build -platform darwin/arm64
 ```
-
-## Automated CI & Release Pipeline
-
-Every push to `main` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml):
-
-1. **Prepare**: Checks `mygo.json` version; if `v<version>` already exists as a tag or release, bumps the patch version automatically, commits `chore(release): v<next> [skip ci]`, pushes the tag, and creates a draft GitHub Release.
-2. **Build (`macos-latest`)**: Runs `go test ./...` and `go tool mygo vet .`, then builds and signs `darwin/arm64` and `darwin/amd64` `.dmg`, `.tar.gz`, `SHA256SUMS`, and `update-darwin-*.json` manifests via `go tool mygo build -upload` using `MYGO_UPDATER_PRIVATE_KEY`.
-3. **Publish**: Marks the GitHub Release as published and `latest`.
