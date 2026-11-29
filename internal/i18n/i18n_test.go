@@ -3,6 +3,7 @@ package i18n
 import (
 	"reflect"
 	"testing"
+	"time"
 
 	"magpie-pulse/internal/model"
 )
@@ -80,5 +81,65 @@ func TestMessageFormatHelpers(t *testing.T) {
 	}
 	if got := zh.FormatTooltipAccounts(2); got != "Magpie Pulse · 2 个账号" {
 		t.Fatalf("zh FormatTooltipAccounts(2) = %q", got)
+	}
+}
+
+func TestFormatPaceHint(t *testing.T) {
+	en := ByLocale(LocaleEn)
+	zh := ByLocale(LocaleZhHans)
+
+	cases := []struct {
+		name   string
+		pace   model.Pace
+		wantEn string
+		wantZh string
+	}{
+		{
+			name:   "none",
+			pace:   model.Pace{State: model.PaceNone},
+			wantEn: "",
+			wantZh: "",
+		},
+		{
+			name:   "on track",
+			pace:   model.Pace{State: model.PaceOnTrack},
+			wantEn: "On pace",
+			wantZh: "节奏正常",
+		},
+		{
+			name:   "under with 1 segment",
+			pace:   model.Pace{State: model.PaceUnder, DiffPct: 20, SegmentsAhead: 1.0},
+			wantEn: "20% under pace (~1 segment) · room to spare",
+			wantZh: "比匀速少用 20%（约 1 段），可以放心用",
+		},
+		{
+			name:   "under with 2 segments",
+			pace:   model.Pace{State: model.PaceUnder, DiffPct: 40, SegmentsAhead: 2.0},
+			wantEn: "40% under pace (~2 segments) · room to spare",
+			wantZh: "比匀速少用 40%（约 2 段），可以放心用",
+		},
+		{
+			name:   "under without segments",
+			pace:   model.Pace{State: model.PaceUnder, DiffPct: 20, SegmentsAhead: 0.4},
+			wantEn: "20% under pace · room to spare",
+			wantZh: "比匀速少用 20%，可以放心用",
+		},
+		{
+			name:   "over",
+			pace:   model.Pace{State: model.PaceOver, DiffPct: -15, RunOut: 40 * time.Minute},
+			wantEn: "15% over pace · out in ~40m",
+			wantZh: "比匀速多用 15%，约 40 分钟后用尽",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := en.FormatPaceHint(tc.pace); got != tc.wantEn {
+				t.Errorf("en FormatPaceHint() = %q, want %q", got, tc.wantEn)
+			}
+			if got := zh.FormatPaceHint(tc.pace); got != tc.wantZh {
+				t.Errorf("zh FormatPaceHint() = %q, want %q", got, tc.wantZh)
+			}
+		})
 	}
 }

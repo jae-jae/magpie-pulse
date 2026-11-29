@@ -2,6 +2,7 @@ package panel
 
 import (
 	"image"
+	"strings"
 	"testing"
 	"time"
 
@@ -697,5 +698,110 @@ func TestCardViewAndRailViewChineseLocale(t *testing.T) {
 	}, 120, 260)
 	if _, ok := emptyTest.Access("设置"); !ok {
 		t.Fatalf("missing Chinese empty rail settings label, got %v", emptyTest.Texts())
+	}
+}
+
+func TestCardViewPaceHintsAndBarDrawing(t *testing.T) {
+	now := time.Now()
+	acc := model.AccountQuota{
+		Provider: "claude",
+		Name:     "Claude",
+		User:     "pace@example.com",
+		Windows: []model.QuotaWindow{
+			{
+				Name:      "5 hours",
+				Used:      60,
+				Remaining: 40,
+				ResetsAt:  now.Add(time.Hour).Format(time.RFC3339),
+			},
+			{
+				Name:      "7 days",
+				Used:      58,
+				Remaining: 42,
+				ResetsAt:  now.Add(time.Duration(4.2 * 24 * float64(time.Hour))).Format(time.RFC3339),
+			},
+		},
+	}
+
+	cfg := model.DefaultConfig()
+	cfg.BarStyle = model.BarSegmented
+	slots := model.BuildRailSlots([]model.AccountQuota{acc}, cfg, now)
+	if len(slots) != 1 {
+		t.Fatalf("expected 1 slot, got %d", len(slots))
+	}
+
+	state := &CardState{Slot: &slots[0], Config: cfg}
+
+	// English pace hints.
+	enTT := ui.NewTester(func(c *ui.Context) {
+		CardView(c, state)
+	}, 340, 420)
+	for _, want := range []string{
+		"20% under pace (~1 segment) · room to spare",
+		"18% over pace · out in ~2d",
+	} {
+		if !enTT.HasText(want) {
+			t.Fatalf("missing English pace hint %q, got texts=%v", want, enTT.Texts())
+		}
+	}
+
+	// Chinese pace hints.
+	zhTT := ui.NewTester(func(c *ui.Context) {
+		CardView(c, state)
+	}, 340, 420)
+	zhTT.SetLocale("zh-Hans")
+	zhTT.Frame()
+	for _, want := range []string{
+		"比匀速少用 20%（约 1 段），可以放心用",
+		"比匀速多用 18%，约 2 天后用尽",
+	} {
+		if !zhTT.HasText(want) {
+			t.Fatalf("missing Chinese pace hint %q, got texts=%v", want, zhTT.Texts())
+		}
+	}
+
+	// Spent window and window without reset info must show no pace hint.
+	noHintAcc := model.AccountQuota{
+		Provider: "claude",
+		Name:     "Claude",
+		User:     "nohint@example.com",
+		Windows: []model.QuotaWindow{
+			{
+				Name:      "5 hours",
+				Used:      100,
+				Remaining: 0,
+				ResetsAt:  now.Add(time.Hour).Format(time.RFC3339),
+			},
+			{
+				Name:      "7 days",
+				Used:      40,
+				Remaining: 60,
+			},
+		},
+	}
+	noHintSlots := model.BuildRailSlots([]model.AccountQuota{noHintAcc}, cfg, now)
+	noHintTT := ui.NewTester(func(c *ui.Context) {
+		CardView(c, &CardState{Slot: &noHintSlots[0], Config: cfg})
+	}, 340, 420)
+	for _, txt := range noHintTT.Texts() {
+		if strings.Contains(txt, "pace") || strings.Contains(txt, "匀速") || strings.Contains(txt, "节奏") {
+			t.Fatalf("unexpected pace hint %q on spent/no-reset windows", txt)
+		}
+	}
+
+	// Smoke-test drawUsageBar across styles, segment counts, and marker positions.
+	for _, style := range []model.BarStyle{model.BarContinuous, model.BarSegmented} {
+		for _, segs := range []int{1, 5, 7, 12} {
+			for _, marker := range []float32{-1, 0, 0.5, 1} {
+				barTT := ui.NewTester(func(c *ui.Context) {
+					ui.Box(c).Size(200, 20).Draw(func(p *ui.Painter, r ui.Rect) {
+						drawUsageBar(p, ui.Rect{X: 10, Y: 3, W: 180, H: 13}, 0.6, model.PulseGoodDark, model.DarkTrack, ui.RGBA(255, 255, 255, 0.75), style, segs, marker, 1)
+					})
+				}, 200, 20)
+				if !hasNonZeroPixels(barTT.Image()) {
+					t.Fatalf("drawUsageBar produced empty image (style=%v segs=%d marker=%v)", style, segs, marker)
+				}
+			}
+		}
 	}
 }

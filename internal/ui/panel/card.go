@@ -37,6 +37,9 @@ type cardPalette struct {
 	divider   ui.Color
 	badgeBg   ui.Color
 	track     ui.Color
+	marker    ui.Color
+	good      ui.Color
+	caution   ui.Color
 	rowHover  ui.Color
 	errorFg   ui.Color
 	errorBg   ui.Color
@@ -52,6 +55,9 @@ func newCardPalette(cfg model.Config) cardPalette {
 			divider:   model.LightCardDivider,
 			badgeBg:   model.LightSubtleBadgeBg,
 			track:     model.LightTrack,
+			marker:    ui.RGBA(0, 0, 0, 0.62),
+			good:      model.PulseGoodLight,
+			caution:   model.PulseCautionLight,
 			rowHover:  ui.RGBA(0, 0, 0, 0.05),
 			errorFg:   model.PulseWarningLight,
 			errorBg:   ui.RGBA(222, 56, 43, 0.09),
@@ -65,6 +71,9 @@ func newCardPalette(cfg model.Config) cardPalette {
 		divider:   model.DarkCardDivider,
 		badgeBg:   model.DarkSubtleBadgeBg,
 		track:     model.DarkTrack,
+		marker:    ui.RGBA(255, 255, 255, 0.75),
+		good:      model.PulseGoodDark,
+		caution:   model.PulseCautionDark,
 		rowHover:  ui.RGBA(255, 255, 255, 0.06),
 		errorFg:   model.PulseWarningDark,
 		errorBg:   ui.RGBA(255, 79, 66, 0.14),
@@ -301,6 +310,15 @@ func renderNumericWindow(c *ui.Context, idx int, w model.QuotaWindow, cfg model.
 		fillFrac = float32(w.RemainingFraction())
 	}
 	barColor := model.UsageTintColor(usedFrac, w.IsSpent(), cfg.WarningThreshold, pal.light)
+	segments := model.SegmentCount(w.InferSpanDuration())
+	marker := float32(-1)
+	if elapsed, ok := w.ElapsedFraction(now); ok {
+		if cfg.ShowRemaining {
+			marker = float32(1 - elapsed)
+		} else {
+			marker = float32(elapsed)
+		}
+	}
 
 	ui.Column(c.Key(fmt.Sprintf("win:%d:%s:%s", idx, w.Pool, w.Name))).Gap(4 * s).FillWidth().Children(func() {
 		ui.Row(c).Justify(ui.SpaceBetween).AlignItems(ui.Center).FillWidth().Children(func() {
@@ -310,9 +328,9 @@ func renderNumericWindow(c *ui.Context, idx int, w model.QuotaWindow, cfg model.
 			}
 		})
 
-		// UsageBar drawn with Painter (Continuous capsule or Segmented ticks).
-		ui.Box(c).Height(7 * s).FillWidth().Draw(func(p *ui.Painter, r ui.Rect) {
-			drawUsageBar(p, r, fillFrac, barColor, pal.track, cfg.BarStyle, s)
+		// UsageBar drawn with Painter (Continuous capsule or Segmented ticks + optional now marker).
+		ui.Box(c).Height(13 * s).FillWidth().Draw(func(p *ui.Painter, r ui.Rect) {
+			drawUsageBar(p, r, fillFrac, barColor, pal.track, pal.marker, cfg.BarStyle, segments, marker, s)
 		})
 
 		// Left percentage & right reset countdown.
@@ -330,29 +348,49 @@ func renderNumericWindow(c *ui.Context, idx int, w model.QuotaWindow, cfg model.
 			}
 		})
 
+		pace := w.EvaluatePace(now)
+		if pace.State != model.PaceNone {
+			if paceText := msg.FormatPaceHint(pace); paceText != "" {
+				paceColor := pal.muted
+				switch pace.State {
+				case model.PaceUnder:
+					paceColor = pal.good
+				case model.PaceOver:
+					paceColor = pal.caution
+				}
+				ui.Text(c, paceText).FontSize(10.5 * s).FontFeatures("tnum").TextColor(paceColor).SingleLine()
+			}
+		}
+
 		if holdsLine := formatWindowHolds(w.Holds, msg); holdsLine != "" {
 			ui.Text(c, holdsLine).FontSize(10.5 * s).FontFeatures("tnum").TextColor(pal.muted).SingleLine()
 		}
 	})
 }
 
-func drawUsageBar(p *ui.Painter, r ui.Rect, fillFrac float32, fillColor, trackColor ui.Color, style model.BarStyle, s float32) {
+func drawUsageBar(p *ui.Painter, r ui.Rect, fillFrac float32, fillColor, trackColor, markerColor ui.Color, style model.BarStyle, segments int, marker float32, s float32) {
 	if r.W <= 0 || r.H <= 0 {
 		return
 	}
 	fillFrac = clamp01(fillFrac)
+	barH := min(r.H, 7*s)
+	barY := r.Y + (r.H-barH)/2
+	barRect := ui.Rect{X: r.X, Y: barY, W: r.W, H: barH}
+
 	if style == model.BarSegmented {
-		const segments = 10
+		if segments < 1 {
+			segments = 1
+		}
 		gap := 2 * s
-		segW := (r.W - gap*float32(segments-1)) / float32(segments)
+		segW := (barRect.W - gap*float32(segments-1)) / float32(segments)
 		if segW <= 1 {
-			segW = r.W / float32(segments)
+			segW = barRect.W / float32(segments)
 			gap = 0
 		}
-		segRad := min(2*s, r.H/2)
+		segRad := min(2*s, barRect.H/2)
 		for i := 0; i < segments; i++ {
-			sx := r.X + float32(i)*(segW+gap)
-			segBox := ui.Rect{X: sx, Y: r.Y, W: segW, H: r.H}
+			sx := barRect.X + float32(i)*(segW+gap)
+			segBox := ui.Rect{X: sx, Y: barRect.Y, W: segW, H: barRect.H}
 			p.Fill(segBox, trackColor, segRad)
 			lo := float32(i) / float32(segments)
 			hi := float32(i+1) / float32(segments)
@@ -365,19 +403,31 @@ func drawUsageBar(p *ui.Painter, r ui.Rect, fillFrac float32, fillColor, trackCo
 			}
 			part := (fillFrac - lo) / (hi - lo)
 			p.Clip(segBox, segRad, func() {
-				p.Fill(ui.Rect{X: sx, Y: r.Y, W: segW * part, H: r.H}, fillColor, segRad)
+				p.Fill(ui.Rect{X: sx, Y: barRect.Y, W: segW * part, H: barRect.H}, fillColor, segRad)
 			})
 		}
-		return
+	} else {
+		rad := barRect.H / 2
+		p.Fill(barRect, trackColor, rad)
+		if fillFrac > 0.002 {
+			fw := barRect.W * fillFrac
+			p.Clip(barRect, rad, func() {
+				p.Fill(ui.Rect{X: barRect.X, Y: barRect.Y, W: max(fw, barRect.H*0.6), H: barRect.H}, fillColor, rad)
+			})
+		}
 	}
 
-	rad := r.H / 2
-	p.Fill(r, trackColor, rad)
-	if fillFrac > 0.002 {
-		fw := r.W * fillFrac
-		p.Clip(r, rad, func() {
-			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(fw, r.H*0.6), H: r.H}, fillColor, rad)
-		})
+	if marker >= 0 {
+		pos := clamp01(marker)
+		mw := min(1.5*s, r.W)
+		mx := r.X + r.W*pos - mw/2
+		if mx < r.X {
+			mx = r.X
+		}
+		if mx+mw > r.X+r.W {
+			mx = r.X + r.W - mw
+		}
+		p.Fill(ui.Rect{X: mx, Y: r.Y, W: mw, H: r.H}, markerColor, mw/2)
 	}
 }
 

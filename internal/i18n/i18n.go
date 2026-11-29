@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	"magpie-pulse/internal/model"
@@ -67,6 +68,11 @@ type Messages struct {
 	Card30Days           string
 	CardTokenUnit        string
 	CardCallsFmt         string
+	CardPaceOnTrack      string
+	CardPaceUnderFmt     string
+	CardPaceSegmentFmt   string
+	CardPaceSegmentsFmt  string
+	CardPaceOverFmt      string
 
 	// Settings Navigation & Header
 	SettingsNavLabel   string
@@ -113,38 +119,38 @@ type Messages struct {
 	AutoCheckUpdatesDesc string
 
 	// Settings - Appearance
-	CardPanelStyle      string
-	SurfaceMode         string
-	SurfaceModeDesc     string
-	SurfaceDark         string
-	SurfaceLight        string
-	SurfaceGlass        string
-	GlassTransparency   string
-	GlassCurrentFmt     string
-	DockPosition        string
-	DockPositionDesc    string
-	DockRight           string
-	DockLeft            string
-	DockTop             string
-	DockBottom          string
-	DockFloating        string
-	PanelScale          string
-	PanelScaleDesc      string
-	ScaleSmall          string
-	ScaleStandard       string
-	ScaleLarge          string
-	BarStyle            string
-	BarStyleDesc        string
-	BarContinuous       string
-	BarSegmented        string
-	CardBehaviorDetails string
-	RoundEnds           string
-	RoundEndsDesc       string
-	AutoCollapse        string
-	AutoCollapseDesc    string
-	ShowPercentages     string
-	ShowPercentagesDesc string
-	ShowDetailedCard    string
+	CardPanelStyle       string
+	SurfaceMode          string
+	SurfaceModeDesc      string
+	SurfaceDark          string
+	SurfaceLight         string
+	SurfaceGlass         string
+	GlassTransparency    string
+	GlassCurrentFmt      string
+	DockPosition         string
+	DockPositionDesc     string
+	DockRight            string
+	DockLeft             string
+	DockTop              string
+	DockBottom           string
+	DockFloating         string
+	PanelScale           string
+	PanelScaleDesc       string
+	ScaleSmall           string
+	ScaleStandard        string
+	ScaleLarge           string
+	BarStyle             string
+	BarStyleDesc         string
+	BarContinuous        string
+	BarSegmented         string
+	CardBehaviorDetails  string
+	RoundEnds            string
+	RoundEndsDesc        string
+	AutoCollapse         string
+	AutoCollapseDesc     string
+	ShowPercentages      string
+	ShowPercentagesDesc  string
+	ShowDetailedCard     string
 	ShowDetailedCardDesc string
 
 	// Settings - Rings
@@ -161,20 +167,20 @@ type Messages struct {
 	SplitPoolsDesc     string
 
 	// Settings - Accounts
-	RefreshNow         string
-	EmptyAccountsTitle string
-	EmptyAccountsDesc  string
-	HighestWindowUsage string
-	CurrentStatus      string
-	RingColor          string
-	RingTintAuto       string
-	RingTintAzure      string
-	RingTintIris       string
-	RingTintRose       string
-	RingTintAmber      string
-	RingTintTeal       string
-	ShowInPanel        string
-	AccountStatusError string
+	RefreshNow          string
+	EmptyAccountsTitle  string
+	EmptyAccountsDesc   string
+	HighestWindowUsage  string
+	CurrentStatus       string
+	RingColor           string
+	RingTintAuto        string
+	RingTintAzure       string
+	RingTintIris        string
+	RingTintRose        string
+	RingTintAmber       string
+	RingTintTeal        string
+	ShowInPanel         string
+	AccountStatusError  string
 	AccountStatusCached string
 	AccountStatusOnline string
 }
@@ -265,6 +271,32 @@ func (m *Messages) FormatTooltipAccounts(n int) string {
 	return fmt.Sprintf("Magpie Pulse · %d accounts", n)
 }
 
+// FormatPaceHint formats the pace hint line for a quota window, or returns "" for PaceNone.
+func (m *Messages) FormatPaceHint(pace model.Pace) string {
+	switch pace.State {
+	case model.PaceOnTrack:
+		return m.CardPaceOnTrack
+	case model.PaceUnder:
+		pct := int(math.Round(pace.DiffPct))
+		seg := ""
+		if pace.SegmentsAhead >= 0.5 {
+			n := int(math.Round(pace.SegmentsAhead))
+			if n == 1 {
+				seg = fmt.Sprintf(m.CardPaceSegmentFmt, n)
+			} else {
+				seg = fmt.Sprintf(m.CardPaceSegmentsFmt, n)
+			}
+		}
+		return fmt.Sprintf(m.CardPaceUnderFmt, pct, seg)
+	case model.PaceOver:
+		pct := int(math.Round(-pace.DiffPct))
+		dur := model.FormatCompactDurationLocale(m.Locale, pace.RunOut)
+		return fmt.Sprintf(m.CardPaceOverFmt, pct, dur)
+	default:
+		return ""
+	}
+}
+
 var enMessages = Messages{
 	Locale: LocaleEn,
 
@@ -313,6 +345,11 @@ var enMessages = Messages{
 	Card30Days:           "30 days",
 	CardTokenUnit:        "tok",
 	CardCallsFmt:         "%s calls",
+	CardPaceOnTrack:      "On pace",
+	CardPaceUnderFmt:     "%d%% under pace%s · room to spare",
+	CardPaceSegmentFmt:   " (~%d segment)",
+	CardPaceSegmentsFmt:  " (~%d segments)",
+	CardPaceOverFmt:      "%d%% over pace · out in ~%s",
 
 	SettingsNavLabel:   "Settings navigation",
 	TabGeneral:         "General",
@@ -468,6 +505,11 @@ var zhHansMessages = Messages{
 	Card30Days:           "30 天",
 	CardTokenUnit:        "tokens",
 	CardCallsFmt:         "%s 次调用",
+	CardPaceOnTrack:      "节奏正常",
+	CardPaceUnderFmt:     "比匀速少用 %d%%%s，可以放心用",
+	CardPaceSegmentFmt:   "（约 %d 段）",
+	CardPaceSegmentsFmt:  "（约 %d 段）",
+	CardPaceOverFmt:      "比匀速多用 %d%%，约 %s后用尽",
 
 	SettingsNavLabel:   "设置导航",
 	TabGeneral:         "通用与连接",
