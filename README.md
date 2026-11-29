@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A lightweight, native macOS desktop quota monitor for **Magpie**, built with [MyGo](https://github.com/egoist/mygo) and inspired by the floating rail UI of [Pulse](https://github.com/qunqin24/Pulse).
+A lightweight, native desktop quota monitor for **Magpie** — macOS first, with experimental Windows and Linux builds — built with [MyGo](https://github.com/egoist/mygo) and inspired by the floating rail UI of [Pulse](https://github.com/qunqin24/Pulse).
 
 Magpie Pulse docks cleanly along any edge of your screen (or floats anywhere), tracks multi-provider subscription quotas in real time, and supports one-click signed updates straight from GitHub Releases.
 
@@ -39,11 +39,31 @@ Magpie Pulse docks cleanly along any edge of your screen (or floats anywhere), t
 
 ## Installation
 
-1. Download the latest macOS `.dmg` for your architecture from [GitHub Releases](https://github.com/jae-jae/magpie-pulse/releases):
+Download the latest package for your platform from [GitHub Releases](https://github.com/jae-jae/magpie-pulse/releases), then make sure **Magpie** is running locally (default endpoint `http://127.0.0.1:3425`, configurable in **Settings → 通用与连接**).
+
+### macOS
+
+1. Download the `.dmg` for your architecture:
    - Apple Silicon: `magpie-pulse-<version>-arm64.dmg`
    - Intel Mac: `magpie-pulse-<version>-amd64.dmg`
 2. Drag **Magpie Pulse.app** into `/Applications` and launch it.
-3. Ensure **Magpie** is running locally (default endpoint `http://127.0.0.1:3425`, configurable in **Settings → 通用与连接**).
+
+### Windows (experimental)
+
+1. Download `magpie-pulse-setup-<version>-amd64.exe` (or `-arm64.exe` for ARM devices) and run the installer.
+2. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher: choose **More info → Run anyway**.
+
+### Linux (experimental)
+
+- Debian / Ubuntu: `sudo apt install ./magpie-pulse_<version>_amd64.deb`
+- Fedora / openSUSE: `sudo dnf install ./magpie-pulse-<version>-1.x86_64.rpm`
+- Any distribution, no root needed (installs to `~/.local` and supports auto-updates):
+
+  ```bash
+  curl -fsSL https://github.com/jae-jae/magpie-pulse/releases/latest/download/install.sh | sh
+  ```
+
+ARM64 packages (`arm64` / `aarch64`) are published alongside. Windows and Linux builds are produced by CI but have not been extensively tested yet — please report issues.
 
 ## Development
 

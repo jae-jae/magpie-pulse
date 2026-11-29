@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-一款轻量的 macOS 原生桌面额度监控工具，为 **Magpie** 打造，基于 [MyGo](https://github.com/egoist/mygo) 构建，悬浮侧栏的设计灵感来自 [Pulse](https://github.com/qunqin24/Pulse)。
+一款轻量的原生桌面额度监控工具，为 **Magpie** 打造（以 macOS 为主，Windows 与 Linux 版本为实验性支持），基于 [MyGo](https://github.com/egoist/mygo) 构建，悬浮侧栏的设计灵感来自 [Pulse](https://github.com/qunqin24/Pulse)。
 
 Magpie Pulse 可以停靠在屏幕任意一边（也可以自由悬浮），实时追踪多家服务商的订阅额度，并支持从 GitHub Releases 一键安装带签名的更新。
 
@@ -39,11 +39,31 @@ Magpie Pulse 可以停靠在屏幕任意一边（也可以自由悬浮），实�
 
 ## 安装
 
-1. 从 [GitHub Releases](https://github.com/jae-jae/magpie-pulse/releases) 下载对应架构的最新 macOS `.dmg`：
+从 [GitHub Releases](https://github.com/jae-jae/magpie-pulse/releases) 下载对应平台的最新安装包，并确保本机已运行 **Magpie**（默认地址 `http://127.0.0.1:3425`，可在 **设置 → 通用与连接** 中修改）。
+
+### macOS
+
+1. 下载对应架构的 `.dmg`：
    - Apple Silicon：`magpie-pulse-<version>-arm64.dmg`
    - Intel Mac：`magpie-pulse-<version>-amd64.dmg`
 2. 将 **Magpie Pulse.app** 拖入 `/Applications` 并启动。
-3. 确保本机已运行 **Magpie**（默认地址 `http://127.0.0.1:3425`，可在 **设置 → 通用与连接** 中修改）。
+
+### Windows（实验性）
+
+1. 下载 `magpie-pulse-setup-<version>-amd64.exe`（ARM 设备选 `-arm64.exe`）并运行安装程序。
+2. 安装程序暂未进行代码签名，SmartScreen 可能提示“未知发布者”，点击 **更多信息 → 仍要运行** 即可。
+
+### Linux（实验性）
+
+- Debian / Ubuntu：`sudo apt install ./magpie-pulse_<version>_amd64.deb`
+- Fedora / openSUSE：`sudo dnf install ./magpie-pulse-<version>-1.x86_64.rpm`
+- 任意发行版，无需 root（安装到 `~/.local`，支持自动更新）：
+
+  ```bash
+  curl -fsSL https://github.com/jae-jae/magpie-pulse/releases/latest/download/install.sh | sh
+  ```
+
+同时提供 ARM64（`arm64` / `aarch64`）安装包。Windows 与 Linux 版本由 CI 自动构建，尚未经过充分测试，遇到问题欢迎反馈。
 
 ## 开发
 
