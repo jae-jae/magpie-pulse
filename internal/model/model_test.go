@@ -156,6 +156,19 @@ func TestUsageTintAndMetrics(t *testing.T) {
 	}
 }
 
+func TestDefaultConfigUsesSegmentedBars(t *testing.T) {
+	def := DefaultConfig()
+	if def.BarStyle != BarSegmented {
+		t.Fatalf("DefaultConfig().BarStyle = %q, want %q", def.BarStyle, BarSegmented)
+	}
+	bad := def
+	bad.BarStyle = "bogus"
+	bad.Normalize()
+	if bad.BarStyle != BarSegmented {
+		t.Fatalf("Normalize() with invalid BarStyle = %q, want %q", bad.BarStyle, BarSegmented)
+	}
+}
+
 func TestConfigLanguageDefaultsAndFormatting(t *testing.T) {
 	def := DefaultConfig()
 	if def.Language != LangAuto {

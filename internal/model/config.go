@@ -122,7 +122,7 @@ func DefaultConfig() Config {
 		Surface:               SurfaceDark,
 		GlassTransparency:     0.5,
 		DockEdge:              DockRight,
-		BarStyle:              BarContinuous,
+		BarStyle:              BarSegmented,
 		Scale:                 ScaleStandard,
 		WarningThreshold:      75,
 		ShowRemaining:         false,
