@@ -240,6 +240,36 @@ func (a AccountQuota) AccountKey() string {
 	return strings.ToLower(a.Provider) + "/" + strings.ToLower(user)
 }
 
+// MaskAccountUser partially redacts an account email or username for display privacy.
+func MaskAccountUser(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if local, domain, ok := strings.Cut(s, "@"); ok && local != "" && domain != "" {
+		return maskTextSegment(local) + "@" + domain
+	}
+	return maskTextSegment(s)
+}
+
+func maskTextSegment(s string) string {
+	r := []rune(s)
+	switch n := len(r); {
+	case n == 0:
+		return ""
+	case n == 1:
+		return "*"
+	case n == 2:
+		return string(r[:1]) + "*"
+	case n <= 4:
+		return string(r[:1]) + "***"
+	case n <= 7:
+		return string(r[:2]) + "***"
+	default:
+		return string(r[:2]) + "***" + string(r[n-2:])
+	}
+}
+
 // DisplayName returns the friendly provider title.
 func (a AccountQuota) DisplayName() string {
 	return a.DisplayNameLocale("en")

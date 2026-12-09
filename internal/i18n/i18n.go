@@ -154,6 +154,8 @@ type Messages struct {
 	ShowPercentagesDesc  string
 	ShowDetailedCard     string
 	ShowDetailedCardDesc string
+	MaskAccountName      string
+	MaskAccountNameDesc  string
 
 	// Settings - Rings
 	CardAlertsRings    string
@@ -430,6 +432,8 @@ var enMessages = Messages{
 	ShowPercentagesDesc:  "Display used or remaining percentage below each ring",
 	ShowDetailedCard:     "Show Usage Summary & Sparkline",
 	ShowDetailedCardDesc: "Include token totals and 30-day trend sparkline in detail cards",
+	MaskAccountName:      "Account Privacy",
+	MaskAccountNameDesc:  "Partially mask account names and emails in the detail card",
 
 	CardAlertsRings:    "Alerts & Ring Display",
 	WarningThreshold:   "Warning Threshold",
@@ -592,6 +596,8 @@ var zhHansMessages = Messages{
 	ShowPercentagesDesc:  "在每个圆环下方显示当前用量或剩余百分比",
 	ShowDetailedCard:     "详情卡展示用量概览与历史曲线",
 	ShowDetailedCardDesc: "悬停或点击圆环时展示 Token 用量与 30 天趋势曲线",
+	MaskAccountName:      "账号隐私保护",
+	MaskAccountNameDesc:  "在详情面板中对账号名称和邮箱进行部分打码",
 
 	CardAlertsRings:    "告警与圆环显示",
 	WarningThreshold:   "告警阈值",

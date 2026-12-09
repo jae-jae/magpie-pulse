@@ -205,6 +205,22 @@ func TestSettingsTabsAndControls(t *testing.T) {
 		t.Fatalf("expected Surface=%q, got %q", model.SurfaceGlass, st.Config.Surface)
 	}
 
+	tt.Wheel(430, 320, 0, 200)
+	tt.Advance(600 * time.Millisecond)
+
+	if !st.Config.MaskAccountName {
+		t.Fatalf("expected MaskAccountName=true by default")
+	}
+	if err := tt.Click("账号隐私保护"); err != nil {
+		t.Fatalf("click 账号隐私保护 failed: %v", err)
+	}
+	if st.Config.MaskAccountName {
+		t.Fatalf("expected MaskAccountName=false after toggle")
+	}
+	if (*configs)[len(*configs)-1].MaskAccountName {
+		t.Fatalf("expected OnConfigChange with MaskAccountName=false")
+	}
+
 	// Switch to Rings tab and toggle ShowRemaining and SplitPools.
 	if err := tt.Click("圆环与额度"); err != nil {
 		t.Fatalf("click 圆环与额度 failed: %v", err)

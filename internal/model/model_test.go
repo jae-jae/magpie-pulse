@@ -173,10 +173,37 @@ func TestDefaultConfigUsesSegmentedBars(t *testing.T) {
 	if def.SplitPools {
 		t.Fatalf("DefaultConfig().SplitPools = true, want false")
 	}
+	if !def.MaskAccountName {
+		t.Fatalf("DefaultConfig().MaskAccountName = false, want true")
+	}
 	bad.Surface = "bogus"
 	bad.Normalize()
 	if bad.Surface != SurfaceGlass {
 		t.Fatalf("Normalize() with invalid Surface = %q, want %q", bad.Surface, SurfaceGlass)
+	}
+}
+
+func TestMaskAccountUser(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"", ""},
+		{"   ", ""},
+		{"a@x.com", "*@x.com"},
+		{"ab@x.com", "a*@x.com"},
+		{"bob@example.com", "b***@example.com"},
+		{"alice@example.com", "al***@example.com"},
+		{"LouisWalsh638654@outlook.com", "Lo***54@outlook.com"},
+		{"ZCode", "ZC***"},
+		{"jaeger_dev", "ja***ev"},
+		{"张三丰", "张***"},
+		{"@example.com", "@e***om"},
+	}
+	for _, tc := range cases {
+		if got := MaskAccountUser(tc.in); got != tc.want {
+			t.Errorf("MaskAccountUser(%q) = %q, want %q", tc.in, got, tc.want)
+		}
 	}
 }
 

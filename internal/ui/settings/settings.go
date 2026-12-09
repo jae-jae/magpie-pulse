@@ -515,6 +515,12 @@ func renderAppearancePane(c *ui.Context, st *SettingsState, msg *i18n.Messages) 
 			settingsSwitchRow(c, "show-detailed-card", msg.ShowDetailedCard, msg.ShowDetailedCardDesc, &st.Config.ShowDetailedCard, func() {
 				st.emitConfigChange()
 			})
+
+			ui.Divider(c)
+
+			settingsSwitchRow(c, "mask-account-name", msg.MaskAccountName, msg.MaskAccountNameDesc, &st.Config.MaskAccountName, func() {
+				st.emitConfigChange()
+			})
 		})
 	})
 }

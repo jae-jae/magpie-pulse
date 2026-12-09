@@ -104,6 +104,7 @@ type Config struct {
 	AutoCollapse          bool              `json:"autoCollapse"`
 	ShowPercentages       bool              `json:"showPercentages"`
 	ShowDetailedCard      bool              `json:"showDetailedCard"`
+	MaskAccountName       bool              `json:"maskAccountName"`
 	ShowInDock            bool              `json:"showInDock"`
 	NotifyOnThreshold     bool              `json:"notifyOnThreshold"`
 	OpenAtLogin           bool              `json:"openAtLogin"`
@@ -134,6 +135,7 @@ func DefaultConfig() Config {
 		AutoCollapse:          false,
 		ShowPercentages:       true,
 		ShowDetailedCard:      true,
+		MaskAccountName:       true,
 		ShowInDock:            false,
 		NotifyOnThreshold:     true,
 		OpenAtLogin:           true,
