@@ -160,6 +160,43 @@ func ComputeMetrics(cfg Config) DockMetrics {
 	}
 }
 
+// RingToTextFor returns the vertical gap between ring bottom and percentage label.
+// Horizontal rails use a slightly tighter gap to keep top/bottom bars slim.
+func (m DockMetrics) RingToTextFor(vertical bool) float32 {
+	if vertical {
+		return max(m.RingToTextSpacing-2*m.Scale, 0)
+	}
+	return m.RingToTextSpacing
+}
+
+// HorizontalItemHeight returns the height of a single ring+label slot on DockTop / DockBottom rails.
+func (m DockMetrics) HorizontalItemHeight() float32 {
+	if !m.ShowPercentagesEstimate() {
+		return m.RingDiameter
+	}
+	return m.RingDiameter + m.RingToTextFor(true) + m.PercentTextHeight
+}
+
+// HorizontalItemWidth returns the horizontal width reserved for a single slot
+// on DockTop / DockBottom rails (ring with percentage stacked below).
+func (m DockMetrics) HorizontalItemWidth() float32 {
+	ringOuter := m.RingDiameter + m.RingLineWidth + m.ClockReach*2
+	if m.ShowPercentagesEstimate() {
+		return max(ringOuter, m.PercentTextWidth)
+	}
+	return ringOuter
+}
+
+// RailThickness returns the cross-axis thickness of the rail (width for Left/Right,
+// height for Top/Bottom). Horizontal rails expand slightly to fit percentages below rings.
+func (m DockMetrics) RailThickness(vertical bool) float32 {
+	if vertical && m.ShowPercentagesEstimate() {
+		visualH := m.HorizontalItemHeight() + m.RingLineWidth/2 + m.ClockReach
+		return max(m.Width, visualH+12*m.Scale)
+	}
+	return m.Width
+}
+
 // RailLength returns the full length of the rail along its main axis for n slots.
 func (m DockMetrics) RailLength(slots int, docked bool, vertical bool) float32 {
 	if slots <= 0 {
@@ -168,8 +205,8 @@ func (m DockMetrics) RailLength(slots int, docked bool, vertical bool) float32 {
 	endPad := m.EndPadding(docked)
 	step := m.ItemStep(vertical)
 	itemDim := m.ItemHeight
-	if vertical && m.ShowPercentagesEstimate() {
-		itemDim = m.RingDiameter + m.RingToTextSpacing + m.PercentTextHeight
+	if vertical {
+		itemDim = m.HorizontalItemWidth()
 	}
 	return endPad*2 + float32(slots)*itemDim + float32(slots-1)*(step-itemDim)
 }
@@ -190,7 +227,7 @@ func (m DockMetrics) EndPadding(docked bool) float32 {
 
 func (m DockMetrics) ItemStep(vertical bool) float32 {
 	if vertical {
-		return m.RingDiameter + 24*m.Scale
+		return m.HorizontalItemWidth() + 20*m.Scale
 	}
 	return m.ItemHeight + m.ItemSpacing
 }

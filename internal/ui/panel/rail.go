@@ -60,9 +60,10 @@ func RailView(c *ui.Context, state *RailState) {
 	isVertical := cfg.DockEdge.IsVertical()
 	isDocked := cfg.DockEdge.IsDocked()
 	length := m.RailLength(len(state.Slots), isDocked, isVertical)
-	railW, railH := m.Width, length
+	thick := m.RailThickness(isVertical)
+	railW, railH := thick, length
 	if isVertical {
-		railW, railH = length, m.Width
+		railW, railH = length, thick
 	}
 
 	rail := ui.Box(c.Key("rail")).Size(railW, railH).DragWindow()
@@ -106,7 +107,7 @@ func RailView(c *ui.Context, state *RailState) {
 			btnSize := m.RingDiameter
 			var bx, by float32
 			if isVertical {
-				bx = endPad
+				bx = (railW - btnSize) / 2
 				by = (railH - btnSize) / 2
 			} else {
 				bx = (railW - btnSize) / 2
@@ -132,13 +133,17 @@ func RailView(c *ui.Context, state *RailState) {
 		for i, slot := range state.Slots {
 			var slotX, slotY, slotW, slotH float32
 			if isVertical {
-				slotW = m.RingDiameter
-				if cfg.ShowPercentages {
-					slotW = m.RingDiameter + m.RingToTextSpacing + m.PercentTextHeight
-				}
-				slotH = m.Width
+				slotW = m.HorizontalItemWidth()
 				slotX = endPad + float32(i)*step
-				slotY = 0
+				if cfg.ShowPercentages {
+					slotH = m.HorizontalItemHeight()
+					topOverhang := m.RingLineWidth/2 + m.ClockReach
+					visualH := slotH + topOverhang
+					slotY = (railH-visualH)/2 + topOverhang
+				} else {
+					slotH = railH
+					slotY = 0
+				}
 			} else {
 				slotW = m.Width
 				slotH = m.ItemHeight

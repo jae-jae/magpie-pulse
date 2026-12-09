@@ -356,15 +356,24 @@ func TestRailViewInteractionsAndSurfaces(t *testing.T) {
 	for _, edge := range []model.DockEdge{model.DockTop, model.DockBottom} {
 		hCfg := model.DefaultConfig()
 		hCfg.DockEdge = edge
+		hm := model.ComputeMetrics(hCfg)
+		railW := int(hm.RailLength(len(slots), true, true)) + 16
 		hState := &RailState{Slots: slots, Config: hCfg, Expanded: true}
 		hTest := ui.NewTester(func(c *ui.Context) {
 			RailView(c, hState)
-		}, 420, 120)
+		}, railW, 120)
 		if !hasNonZeroPixels(hTest.Image()) {
 			t.Fatalf("RailView on %s produced empty image", edge)
 		}
 		if len(hState.SlotBounds) != len(slots) {
 			t.Fatalf("RailView on %s SlotBounds = %d, want %d", edge, len(hState.SlotBounds), len(slots))
+		}
+		for i := 0; i < len(slots)-1; i++ {
+			cur := hState.SlotBounds[slots[i].SlotID]
+			next := hState.SlotBounds[slots[i+1].SlotID]
+			if cur.X+cur.W >= next.X {
+				t.Fatalf("RailView on %s slots %d and %d overlap: cur=%+v next=%+v", edge, i, i+1, cur, next)
+			}
 		}
 	}
 

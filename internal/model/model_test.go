@@ -154,6 +154,29 @@ func TestUsageTintAndMetrics(t *testing.T) {
 	if mr.CornerRadius+mr.FlareWidth != mr.Width {
 		t.Fatalf("roundEnds: expected corner+flare == width, got %v + %v != %v", mr.CornerRadius, mr.FlareWidth, mr.Width)
 	}
+
+	// Horizontal (DockTop / DockBottom) metrics stack percentages below rings and expand thickness accordingly.
+	hCfg := DefaultConfig()
+	hCfg.ShowPercentages = true
+	hm := ComputeMetrics(hCfg)
+	if hm.ItemStep(true) <= hm.HorizontalItemWidth() {
+		t.Fatalf("horizontal ItemStep (%.1f) must exceed HorizontalItemWidth (%.1f)", hm.ItemStep(true), hm.HorizontalItemWidth())
+	}
+	if hm.RailThickness(true) <= hm.Width {
+		t.Fatalf("expected horizontal RailThickness (%.1f) > Width (%.1f) with percentages", hm.RailThickness(true), hm.Width)
+	}
+	hCfg.ShowPercentages = false
+	hmNoPct := ComputeMetrics(hCfg)
+	if hmNoPct.RailThickness(true) != hmNoPct.Width {
+		t.Fatalf("expected horizontal RailThickness == Width without percentages, got %.1f vs %.1f", hmNoPct.RailThickness(true), hmNoPct.Width)
+	}
+	hCfg.ShowPercentages = true
+	hCfg.ShowClockArc = true
+	hmClock := ComputeMetrics(hCfg)
+	if hmClock.HorizontalItemWidth() <= hm.HorizontalItemWidth() || hmClock.RailThickness(true) <= hm.RailThickness(true) {
+		t.Fatalf("expected wider & taller horizontal slot with clock arc: width %.1f vs %.1f, thick %.1f vs %.1f",
+			hmClock.HorizontalItemWidth(), hm.HorizontalItemWidth(), hmClock.RailThickness(true), hm.RailThickness(true))
+	}
 }
 
 func TestDefaultConfigUsesSegmentedBars(t *testing.T) {
