@@ -167,6 +167,17 @@ func TestDefaultConfigUsesSegmentedBars(t *testing.T) {
 	if bad.BarStyle != BarSegmented {
 		t.Fatalf("Normalize() with invalid BarStyle = %q, want %q", bad.BarStyle, BarSegmented)
 	}
+	if def.Surface != SurfaceGlass {
+		t.Fatalf("DefaultConfig().Surface = %q, want %q", def.Surface, SurfaceGlass)
+	}
+	if def.SplitPools {
+		t.Fatalf("DefaultConfig().SplitPools = true, want false")
+	}
+	bad.Surface = "bogus"
+	bad.Normalize()
+	if bad.Surface != SurfaceGlass {
+		t.Fatalf("Normalize() with invalid Surface = %q, want %q", bad.Surface, SurfaceGlass)
+	}
 }
 
 func TestConfigLanguageDefaultsAndFormatting(t *testing.T) {

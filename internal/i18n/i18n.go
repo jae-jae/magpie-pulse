@@ -89,6 +89,8 @@ type Messages struct {
 	// Settings - General
 	CardMagpieConn       string
 	MagpieAPIURL         string
+	MagpieAPIKey         string
+	MagpieAPIKeyHint     string
 	TestConnection       string
 	CardPollingScope     string
 	RefreshInterval      string
@@ -364,6 +366,8 @@ var enMessages = Messages{
 
 	CardMagpieConn:       "Magpie Connection",
 	MagpieAPIURL:         "Magpie API URL",
+	MagpieAPIKey:         "Gateway API Key",
+	MagpieAPIKeyHint:     "Optional for local Magpie; required for remote Gateway (:3425)",
 	TestConnection:       "Test Connection",
 	CardPollingScope:     "Polling & Scope",
 	RefreshInterval:      "Refresh Interval",
@@ -524,6 +528,8 @@ var zhHansMessages = Messages{
 
 	CardMagpieConn:       "Magpie 服务连接",
 	MagpieAPIURL:         "Magpie API 地址",
+	MagpieAPIKey:         "Gateway API Key",
+	MagpieAPIKeyHint:     "本机服务可留空，连接远程/局域网 Gateway（如 :3425）时填写",
 	TestConnection:       "测试连接",
 	CardPollingScope:     "轮询与账号范围",
 	RefreshInterval:      "刷新间隔",

@@ -38,7 +38,7 @@ type QuotaWindow struct {
 	Holds     *WindowHolds `json:"holds,omitempty"`
 	HoldsWhy  string       `json:"holdsWhy,omitempty"`
 	SpanNanos int64        `json:"-"`
-	Aside     bool         `json:"-"`
+	Aside     bool         `json:"aside,omitempty"`
 }
 
 // UsedFraction returns the clamped 0..1 fraction of quota used.

@@ -49,7 +49,7 @@ func NewService(cfg model.Config) *Service {
 	cfg.Normalize()
 	return &Service{
 		cfg:       cfg,
-		client:    NewClient(cfg.MagpieURL),
+		client:    NewClientWithKey(cfg.MagpieURL, cfg.MagpieAPIKey),
 		magpieDir: DefaultMagpieDir(),
 		snapshot: model.Snapshot{
 			Histories: make(map[string]model.AccountHistory),
@@ -99,11 +99,11 @@ func (s *Service) UpdateConfig(cfg model.Config) {
 	cfg.Normalize()
 
 	s.mu.Lock()
-	urlChanged := s.cfg.MagpieURL != cfg.MagpieURL
+	connChanged := s.cfg.MagpieURL != cfg.MagpieURL || s.cfg.MagpieAPIKey != cfg.MagpieAPIKey
 	cachedChanged := s.cfg.IncludeCachedAccounts != cfg.IncludeCachedAccounts
 	intervalChanged := s.cfg.RefreshIntervalSecs != cfg.RefreshIntervalSecs
 	s.cfg = cfg
-	s.client = NewClient(cfg.MagpieURL)
+	s.client = NewClientWithKey(cfg.MagpieURL, cfg.MagpieAPIKey)
 	running := s.running
 	s.mu.Unlock()
 
@@ -114,7 +114,7 @@ func (s *Service) UpdateConfig(cfg model.Config) {
 			default:
 			}
 		}
-		if urlChanged || cachedChanged {
+		if connChanged || cachedChanged {
 			select {
 			case s.triggerCh <- struct{}{}:
 			default:
@@ -153,9 +153,9 @@ func (s *Service) IsRefreshing() bool {
 	return s.Refreshing
 }
 
-// TestConnection probes an arbitrary Magpie server URL without mutating service configuration.
-func (s *Service) TestConnection(ctx context.Context, rawURL string) (ServerInfo, error) {
-	return NewClient(rawURL).FetchInfo(ctx)
+// TestConnection probes an arbitrary Magpie server URL and optional API key without mutating service configuration.
+func (s *Service) TestConnection(ctx context.Context, rawURL, apiKey string) (ServerInfo, error) {
+	return NewClientWithKey(rawURL, apiKey).FetchInfo(ctx)
 }
 
 func (s *Service) loop(ctx context.Context) {

@@ -215,7 +215,7 @@ func TestEndToEndFlow(t *testing.T) {
 		Config:    cfg,
 		Snapshot:  snap,
 	}
-	st.OnTestConnection = func(rawURL string) {
+	st.OnTestConnection = func(rawURL, apiKey string) {
 		info, err := client.FetchInfo(context.Background())
 		if err != nil {
 			st.TestOK = false
@@ -273,7 +273,7 @@ func TestCaptureLiveMagpieScreenshots(t *testing.T) {
 
 	cfg := model.LoadConfig()
 	cfg.Normalize()
-	client := magpie.NewClient(cfg.MagpieURL)
+	client := magpie.NewClientWithKey(cfg.MagpieURL, cfg.MagpieAPIKey)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	snap := client.FetchSnapshot(ctx, cfg.IncludeCachedAccounts, magpie.DefaultMagpieDir())
