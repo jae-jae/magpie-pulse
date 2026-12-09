@@ -308,7 +308,7 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 				Provider: "antigravity",
 				Name:     "Antigravity",
 				Plan:     "Google AI Pro",
-				User:     "alex@studio.dev",
+				User:     "alex@example.com",
 				ReadAt:   now.Add(-90 * time.Second).Format(time.RFC3339),
 				Windows: []model.QuotaWindow{
 					{
@@ -347,7 +347,7 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 				Provider: "claude",
 				Name:     "Claude",
 				Plan:     "Max 5x",
-				User:     "alex@studio.dev",
+				User:     "alex@example.com",
 				ReadAt:   now.Add(-2 * time.Minute).Format(time.RFC3339),
 				Windows: []model.QuotaWindow{
 					{Name: "5 hours", Used: 34, ResetsAt: now.Add(3*time.Hour + 12*time.Minute).Format(time.RFC3339)},
@@ -358,7 +358,7 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 				Provider: "codex",
 				Name:     "Codex",
 				Plan:     "Pro",
-				User:     "maya@acme.ai",
+				User:     "maya@example.org",
 				ReadAt:   now.Add(-1 * time.Minute).Format(time.RFC3339),
 				Windows: []model.QuotaWindow{
 					{Name: "5 hours", Used: 18, ResetsAt: now.Add(4*time.Hour + 5*time.Minute).Format(time.RFC3339)},
@@ -369,7 +369,7 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 				Provider: "gemini-web",
 				Name:     "Gemini Web",
 				Plan:     "AI Pro",
-				User:     "maya@acme.ai",
+				User:     "maya@example.org",
 				ReadAt:   now.Add(-4 * time.Minute).Format(time.RFC3339),
 				Windows: []model.QuotaWindow{
 					{Name: "24 hours", Used: 8, ResetsAt: now.Add(16 * time.Hour).Format(time.RFC3339)},
@@ -379,7 +379,7 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 				Provider:   "copilot",
 				Name:       "GitHub Copilot",
 				Plan:       "Pro",
-				User:       "team@acme.ai",
+				User:       "team@example.net",
 				CachedOnly: true,
 				Windows: []model.QuotaWindow{
 					{Name: "Monthly", Used: 54, ResetsAt: now.Add(12 * 24 * time.Hour).Format(time.RFC3339)},
@@ -387,9 +387,9 @@ func TestCaptureReadmeScreenshots(t *testing.T) {
 			},
 		},
 		Histories: map[string]model.AccountHistory{
-			"antigravity/alex@studio.dev": {
+			"antigravity/alex@example.com": {
 				Provider: "antigravity",
-				User:     "alex@studio.dev",
+				User:     "alex@example.com",
 				Lines: []model.HistoryLine{
 					{
 						Name: "Gemini · 5 hours",
