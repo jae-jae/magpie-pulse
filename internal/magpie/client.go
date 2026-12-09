@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -28,13 +29,20 @@ type ServerInfo struct {
 // Client communicates with a running Magpie HTTP server.
 type Client struct {
 	BaseURL string
+	APIKey  string
 	HTTP    *http.Client
 }
 
 // NewClient constructs a Client with a 6-second HTTP timeout.
 func NewClient(baseURL string) *Client {
+	return NewClientWithKey(baseURL, "")
+}
+
+// NewClientWithKey constructs a Client configured with an optional Gateway API key.
+func NewClientWithKey(baseURL, apiKey string) *Client {
 	return &Client{
 		BaseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"),
+		APIKey:  strings.TrimSpace(apiKey),
 		HTTP:    &http.Client{Timeout: defaultTimeout},
 	}
 }
@@ -47,6 +55,48 @@ func (c *Client) baseURL() string {
 	return b
 }
 
+func (c *Client) endpointURL(path string) (string, error) {
+	u, err := url.Parse(c.baseURL())
+	if err != nil {
+		return "", fmt.Errorf("invalid magpie url: %w", err)
+	}
+	if u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
+		return "", fmt.Errorf("invalid magpie url %q: expected http(s)://host:port", c.baseURL())
+	}
+	if u.Query().Has("k") {
+		return "", fmt.Errorf("magpie url contains Web UI ?k= token; use the Gateway API URL (e.g. :3425) and Gateway API Key instead")
+	}
+
+	reqPath, reqQuery, _ := strings.Cut(path, "?")
+	basePath := strings.TrimRight(u.Path, "/")
+	u.Path = basePath + reqPath
+	u.RawPath = ""
+	u.RawQuery = reqQuery
+	u.Fragment = ""
+	return u.String(), nil
+}
+
+func (c *Client) isLocal() bool {
+	u, err := url.Parse(c.baseURL())
+	if err != nil {
+		return false
+	}
+	host := u.Hostname()
+	if host == "" || strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+func (c *Client) bearerToken() string {
+	key := strings.TrimSpace(c.APIKey)
+	if len(key) >= 7 && strings.EqualFold(key[:7], "bearer ") {
+		key = strings.TrimSpace(key[7:])
+	}
+	return key
+}
+
 func (c *Client) httpClient() *http.Client {
 	if c.HTTP != nil {
 		return c.HTTP
@@ -55,9 +105,16 @@ func (c *Client) httpClient() *http.Client {
 }
 
 func (c *Client) getBytes(ctx context.Context, path string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL()+path, nil)
+	targetURL, err := c.endpointURL(path)
 	if err != nil {
 		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, targetURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	if token := c.bearerToken(); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	resp, err := c.httpClient().Do(req)
 	if err != nil {
@@ -151,9 +208,12 @@ func (c *Client) FetchStatusLine(ctx context.Context) (string, error) {
 	return strings.TrimSpace(string(body)), nil
 }
 
-// FetchSnapshot gathers live server state, usage summaries, histories, and merges local Magpie config data.
+// FetchSnapshot gathers live server state, usage summaries, histories, and merges local Magpie config data
+// when connected to a local loopback Magpie instance.
 func (c *Client) FetchSnapshot(ctx context.Context, includeCached bool, magpieConfigDir string) model.Snapshot {
-	if magpieConfigDir == "" {
+	if !c.isLocal() {
+		magpieConfigDir = ""
+	} else if magpieConfigDir == "" {
 		magpieConfigDir = DefaultMagpieDir()
 	}
 

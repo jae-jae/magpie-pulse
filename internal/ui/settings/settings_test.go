@@ -59,14 +59,17 @@ func TestSettingsTabsAndControls(t *testing.T) {
 	st, configs := newTestState()
 
 	var testedURL string
+	var testedKey string
 	var refreshCalls int
 	var showPanelCalls int
 	var checkUpdateCalls int
 	var autoUpdateValues []bool
 	st.AppVersion = "0.1.0"
 	st.AutoCheckUpdates = true
-	st.OnTestConnection = func(url string) {
+	st.Config.MagpieAPIKey = "mp_test_key"
+	st.OnTestConnection = func(url, apiKey string) {
 		testedURL = url
+		testedKey = apiKey
 	}
 	st.OnRefreshNow = func() {
 		refreshCalls++
@@ -107,8 +110,11 @@ func TestSettingsTabsAndControls(t *testing.T) {
 	if err := tt.Click("测试连接"); err != nil {
 		t.Fatalf("click 测试连接 failed: %v", err)
 	}
-	if testedURL != st.Config.MagpieURL {
-		t.Fatalf("expected testedURL %q, got %q", st.Config.MagpieURL, testedURL)
+	if testedURL != st.Config.MagpieURL || testedKey != st.Config.MagpieAPIKey {
+		t.Fatalf("expected tested (%q, %q), got (%q, %q)", st.Config.MagpieURL, st.Config.MagpieAPIKey, testedURL, testedKey)
+	}
+	if !tt.HasText("Gateway API Key") {
+		t.Fatalf("expected Gateway API Key label, got texts %v", tt.Texts())
 	}
 
 	if err := tt.Click("60s"); err != nil {
@@ -121,7 +127,7 @@ func TestSettingsTabsAndControls(t *testing.T) {
 		t.Fatalf("expected OnConfigChange with RefreshIntervalSecs=60")
 	}
 
-	tt.Wheel(430, 320, 0, 240)
+	tt.Wheel(430, 320, 0, 320)
 	tt.Advance(600 * time.Millisecond)
 
 	if !st.Config.OpenAtLogin {
@@ -185,11 +191,34 @@ func TestSettingsTabsAndControls(t *testing.T) {
 		t.Fatalf("expected OnConfigChange with AutoCollapse=true")
 	}
 
+	if err := tt.Click("深色纯黑"); err != nil {
+		t.Fatalf("click 深色纯黑 failed: %v", err)
+	}
+	if st.Config.Surface != model.SurfaceDark {
+		t.Fatalf("expected Surface=%q, got %q", model.SurfaceDark, st.Config.Surface)
+	}
+
 	if err := tt.Click("液态玻璃"); err != nil {
 		t.Fatalf("click 液态玻璃 failed: %v", err)
 	}
 	if st.Config.Surface != model.SurfaceGlass {
 		t.Fatalf("expected Surface=%q, got %q", model.SurfaceGlass, st.Config.Surface)
+	}
+
+	tt.Wheel(430, 320, 0, 200)
+	tt.Advance(600 * time.Millisecond)
+
+	if !st.Config.MaskAccountName {
+		t.Fatalf("expected MaskAccountName=true by default")
+	}
+	if err := tt.Click("账号隐私保护"); err != nil {
+		t.Fatalf("click 账号隐私保护 failed: %v", err)
+	}
+	if st.Config.MaskAccountName {
+		t.Fatalf("expected MaskAccountName=false after toggle")
+	}
+	if (*configs)[len(*configs)-1].MaskAccountName {
+		t.Fatalf("expected OnConfigChange with MaskAccountName=false")
 	}
 
 	// Switch to Rings tab and toggle ShowRemaining and SplitPools.
@@ -210,14 +239,17 @@ func TestSettingsTabsAndControls(t *testing.T) {
 		t.Fatalf("expected OnConfigChange with ShowRemaining=true")
 	}
 
+	if st.Config.SplitPools {
+		t.Fatalf("expected SplitPools=false by default")
+	}
 	if err := tt.Click("按模型池拆分多池账号（如 Antigravity）"); err != nil {
 		t.Fatalf("click SplitPools failed: %v", err)
 	}
-	if st.Config.SplitPools {
-		t.Fatalf("expected SplitPools=false after toggle")
+	if !st.Config.SplitPools {
+		t.Fatalf("expected SplitPools=true after toggle")
 	}
-	if (*configs)[len(*configs)-1].SplitPools {
-		t.Fatalf("expected OnConfigChange with SplitPools=false")
+	if !(*configs)[len(*configs)-1].SplitPools {
+		t.Fatalf("expected OnConfigChange with SplitPools=true")
 	}
 
 	if err := tt.Click("85%"); err != nil {

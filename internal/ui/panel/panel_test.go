@@ -463,6 +463,17 @@ func TestCardViewAntigravityShowAllAndDetailed(t *testing.T) {
 	if !tt.HasText("Google AI Pro") {
 		t.Fatalf("missing plan badge, got texts=%v", tt.Texts())
 	}
+	// MaskAccountName defaults to true: email is partially masked in card header.
+	if !tt.HasText("al***@example.com · Updated 3 min ago") {
+		t.Fatalf("expected masked account user in card header, got texts=%v", tt.Texts())
+	}
+	state.Config.MaskAccountName = false
+	tt.Frame()
+	if !tt.HasText("alice@example.com · Updated 3 min ago") {
+		t.Fatalf("expected unmasked account user when MaskAccountName=false, got texts=%v", tt.Texts())
+	}
+	state.Config.MaskAccountName = true
+	tt.Frame()
 	if !tt.HasText("Cached") {
 		t.Fatalf("missing Cached pill")
 	}

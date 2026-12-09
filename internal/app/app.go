@@ -1027,7 +1027,7 @@ func (a *App) refreshNow() {
 	go a.service.RefreshNow()
 }
 
-func (a *App) testConnection(rawURL string) {
+func (a *App) testConnection(rawURL, apiKey string) {
 	a.settingsState.Testing = true
 	a.settingsState.TestStatus = ""
 	a.lastTestInfo = nil
@@ -1038,7 +1038,7 @@ func (a *App) testConnection(rawURL string) {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 		defer cancel()
-		info, err := a.service.TestConnection(ctx, rawURL)
+		info, err := a.service.TestConnection(ctx, rawURL, apiKey)
 		if a.settingsWin == nil || a.settingsWin.IsDestroyed() {
 			return
 		}

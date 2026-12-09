@@ -86,6 +86,7 @@ func (s PanelScale) Factor() float32 {
 
 type Config struct {
 	MagpieURL             string            `json:"magpieUrl"`
+	MagpieAPIKey          string            `json:"magpieApiKey,omitempty"`
 	RefreshIntervalSecs   int               `json:"refreshIntervalSecs"`
 	IncludeCachedAccounts bool              `json:"includeCachedAccounts"`
 	Language              Language          `json:"language"`
@@ -103,6 +104,7 @@ type Config struct {
 	AutoCollapse          bool              `json:"autoCollapse"`
 	ShowPercentages       bool              `json:"showPercentages"`
 	ShowDetailedCard      bool              `json:"showDetailedCard"`
+	MaskAccountName       bool              `json:"maskAccountName"`
 	ShowInDock            bool              `json:"showInDock"`
 	NotifyOnThreshold     bool              `json:"notifyOnThreshold"`
 	OpenAtLogin           bool              `json:"openAtLogin"`
@@ -119,7 +121,7 @@ func DefaultConfig() Config {
 		RefreshIntervalSecs:   30,
 		IncludeCachedAccounts: false,
 		Language:              LangAuto,
-		Surface:               SurfaceDark,
+		Surface:               SurfaceGlass,
 		GlassTransparency:     0.5,
 		DockEdge:              DockRight,
 		BarStyle:              BarSegmented,
@@ -128,11 +130,12 @@ func DefaultConfig() Config {
 		ShowRemaining:         false,
 		ShowSecondRing:        true,
 		ShowClockArc:          false,
-		SplitPools:            true,
+		SplitPools:            false,
 		RoundEnds:             false,
 		AutoCollapse:          false,
 		ShowPercentages:       true,
 		ShowDetailedCard:      true,
+		MaskAccountName:       true,
 		ShowInDock:            false,
 		NotifyOnThreshold:     true,
 		OpenAtLogin:           true,

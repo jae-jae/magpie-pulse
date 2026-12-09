@@ -246,8 +246,11 @@ func renderCardHeader(c *ui.Context, state *CardState, slot model.RailSlot, acc 
 		})
 
 		var parts []string
-		if strings.TrimSpace(acc.User) != "" {
-			parts = append(parts, acc.User)
+		if user := strings.TrimSpace(acc.User); user != "" {
+			if cfg.MaskAccountName {
+				user = model.MaskAccountUser(user)
+			}
+			parts = append(parts, user)
 		}
 		if rt, ok := acc.ReadTime(); ok {
 			parts = append(parts, fmt.Sprintf(msg.CardUpdatedFmt, model.FormatRelativeTimeLocale(msg.Locale, now, rt)))

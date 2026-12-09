@@ -51,7 +51,7 @@ type SettingsState struct {
 	UpdateAvailable     string
 	LastUpdateCheck     time.Time
 	OnConfigChange      func(model.Config)
-	OnTestConnection    func(url string)
+	OnTestConnection    func(url, apiKey string)
 	OnRefreshNow        func()
 	OnShowPanel         func()
 	OnCheckUpdates      func()
@@ -285,10 +285,22 @@ func renderGeneralPane(c *ui.Context, st *SettingsState, msg *i18n.Messages) {
 						Disabled(st.Testing).
 						OnClick(func() {
 							if st.OnTestConnection != nil {
-								st.OnTestConnection(strings.TrimSpace(st.Config.MagpieURL))
+								st.OnTestConnection(
+									strings.TrimSpace(st.Config.MagpieURL),
+									strings.TrimSpace(st.Config.MagpieAPIKey),
+								)
 							}
 						})
 				})
+				ui.Text(c, msg.MagpieAPIKey).FontWeight(500)
+				ui.TextInput(c.Key("magpie-api-key"), &st.Config.MagpieAPIKey).
+					Password().
+					Placeholder(msg.MagpieAPIKeyHint).
+					Label(msg.MagpieAPIKey).
+					FillWidth().
+					OnChange(func() {
+						st.emitConfigChange()
+					})
 				statusText, statusColor := connectionStatusDisplay(t, st, msg)
 				if statusText != "" {
 					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
@@ -415,7 +427,7 @@ func renderAppearancePane(c *ui.Context, st *SettingsState, msg *i18n.Messages) 
 	renderCenteredPaneScroll(c, "scroll-appearance", func() {
 		settingsCard(c, msg.CardPanelStyle, func() {
 			surfaceValues := []model.SurfaceMode{model.SurfaceDark, model.SurfaceLight, model.SurfaceGlass}
-			surfaceIdx := indexOfSurface(surfaceValues, st.Config.Surface, 0)
+			surfaceIdx := indexOfSurface(surfaceValues, st.Config.Surface, 2)
 			settingsControlRow(c, msg.SurfaceMode, msg.SurfaceModeDesc, func() {
 				ui.Segmented(c.Key("surface-mode"), &surfaceIdx, msg.SurfaceDark, msg.SurfaceLight, msg.SurfaceGlass).
 					Label(msg.SurfaceMode).
@@ -501,6 +513,12 @@ func renderAppearancePane(c *ui.Context, st *SettingsState, msg *i18n.Messages) 
 			ui.Divider(c)
 
 			settingsSwitchRow(c, "show-detailed-card", msg.ShowDetailedCard, msg.ShowDetailedCardDesc, &st.Config.ShowDetailedCard, func() {
+				st.emitConfigChange()
+			})
+
+			ui.Divider(c)
+
+			settingsSwitchRow(c, "mask-account-name", msg.MaskAccountName, msg.MaskAccountNameDesc, &st.Config.MaskAccountName, func() {
 				st.emitConfigChange()
 			})
 		})
