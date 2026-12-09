@@ -19,7 +19,7 @@ func ComputeRailBounds(workArea mygo.Rectangle, cfg model.Config, slotCount int)
 	isVertical := cfg.DockEdge.IsVertical()
 	isDocked := cfg.DockEdge.IsDocked()
 	length := int(math.Ceil(float64(m.RailLength(slotCount, isDocked, isVertical))))
-	thick := int(math.Ceil(float64(m.Width)))
+	thick := int(math.Ceil(float64(m.RailThickness(isVertical))))
 
 	w, h := thick, length
 	if isVertical {

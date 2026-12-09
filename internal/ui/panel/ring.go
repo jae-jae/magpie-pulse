@@ -23,19 +23,12 @@ func DrawUsageRing(p *ui.Painter, box ui.Rect, slot model.RailSlot, cfg model.Co
 	}
 
 	ringR := m.RingDiameter / 2
-	beside := cfg.DockEdge.IsVertical() && cfg.ShowPercentages
-
-	var cx, cy float32
-	if beside {
-		cx = box.X + ringR + m.ClockReach + m.RingLineWidth/2
-		cy = box.Y + box.H/2
+	cx := box.X + box.W/2
+	var cy float32
+	if cfg.ShowPercentages {
+		cy = box.Y + ringR
 	} else {
-		cx = box.X + box.W/2
-		if cfg.ShowPercentages {
-			cy = box.Y + ringR
-		} else {
-			cy = box.Y + box.H/2
-		}
+		cy = box.Y + box.H/2
 	}
 
 	trackColor := model.DarkTrack
@@ -152,7 +145,7 @@ func DrawUsageRing(p *ui.Painter, box ui.Rect, slot model.RailSlot, cfg model.Co
 	iconBox := ui.Rect{X: cx - iconSize/2, Y: cy - iconSize/2, W: iconSize, H: iconSize}
 	p.Icon(icons.ForProvider(slot.Account.Provider), iconBox, iconColor)
 
-	// Percentage figure below (or beside on DockTop/DockBottom).
+	// Percentage figure centered below the ring.
 	if cfg.ShowPercentages {
 		label, labelColor := ringPercentLabel(slot, cfg, tint, light)
 		span := ui.Span{
@@ -162,15 +155,9 @@ func DrawUsageRing(p *ui.Painter, box ui.Rect, slot model.RailSlot, cfg model.Co
 			Color:    labelColor,
 			Features: "tnum",
 		}
-		tw, th := p.MeasureText(0, span)
-		var tx, ty float32
-		if beside {
-			tx = cx + ringR + m.ClockReach + m.RingLineWidth/2 + 4*s
-			ty = cy - th/2
-		} else {
-			tx = cx - tw/2
-			ty = cy + ringR + m.RingToTextSpacing
-		}
+		tw, _ := p.MeasureText(0, span)
+		tx := cx - tw/2
+		ty := cy + ringR + m.RingToTextFor(cfg.DockEdge.IsVertical())
 		p.RichText(tx, ty, 0, span)
 	}
 }
